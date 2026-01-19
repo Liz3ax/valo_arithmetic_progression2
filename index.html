@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValoPattern Calc</title>
+    <style>
+        :root {
+            --bg-color: #0f1923;
+            --card-bg: #1f2731;
+            --text-color: #ece8e1;
+            --accent-red: #ff4655;
+            --accent-hover: #d13644;
+            --border-color: #3e4852;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #8b978f;
+        }
+
+        input[type="number"] {
+            background-color: #0f1923;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 10px;
+            border-radius: 2px;
+            font-size: 1.1em;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-red);
+        }
+
+        .controls {
+            margin-top: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            border-radius: 2px;
+            transition: background 0.2s;
+            flex-grow: 1;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Tabs */
+        .tabs {
+            margin-top: 30px;
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #8b978f;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--text-color);
+            border-bottom: 2px solid var(--accent-red);
+        }
+
+        .tab-content {
+            display: none;
+            padding-top: 20px;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Results Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: rgba(255, 70, 85, 0.1);
+            color: var(--accent-red);
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .prog-bar-container {
+            width: 100%;
+            background-color: #0f1923;
+            height: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .prog-bar-fill {
+            height: 100%;
+            background-color: var(--accent-red);
+        }
+
+        .badge {
+            background-color: var(--accent-red);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        select {
+            background-color: #0f1923;
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎯 ValoPattern Calc</h1>
+
+    <div class="container">
+        <h3>Aktuelle Kills eingeben</h3>
+        <div class="input-grid">
+            <div class="input-group">
+                <label>Spieler 1</label>
+                <input type="number" id="p1" value="8" min="0">
+            </div>
+            <div class="input-group">
+                <label>Spieler 2</label>
+                <input type="number" id="p2" value="6" min="0">
+            </div>
+            <div class="input-group">
+                <label>Spieler 3</label>
+                <input type="number" id="p3" value="5" min="0">
+            </div>
+            <div class="input-group">
+                <label>Spieler 4</label>
+                <input type="number" id="p4" value="2" min="0">
+            </div>
+            <div class="input-group">
+                <label>Spieler 5</label>
+                <input type="number" id="p5" value="1" min="0">
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group" style="flex-grow: 1;">
+                <label>Runden Vorschau (1-5)</label>
+                <input type="number" id="rounds" value="1" min="1" max="5">
+            </div>
+            <button onclick="calculate()">Berechnen</button>
+        </div>
+
+        <div id="loading" style="display:none; margin-top:20px; text-align:center; color: var(--accent-red);">
+            Berechne...
+        </div>
+
+        <div id="results-area" style="display:none;">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('overview')">📊 Übersicht</div>
+                <div class="tab" onclick="switchTab('details')">🔍 Details</div>
+            </div>
+
+            <div id="overview" class="tab-content active">
+                <p>Was müsst ihr als Team tun?</p>
+                <table id="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Benötigte Team Kills</th>
+                            <th>Anzahl Wege</th>
+                            <th>Gesamt-Chance</th>
+                            <th>Visualisierung</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="details" class="tab-content">
+                <p>Wer muss die Kills machen?</p>
+                <label>Filter nach Team-Kills:</label>
+                <select id="detail-filter" onchange="renderDetailsTable()"></select>
+                
+                <table id="detail-table">
+                    <thead>
+                        <tr>
+                            <th>Verteilung (+Kills)</th>
+                            <th>Endstand</th>
+                            <th>Chance (%)</th>
+                            <th>Diff</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIK (JS Port des Python Codes) ---
+
+        // Fakultät Hilfsfunktion
+        const factorial = (n) => {
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) result *= i;
+            return result;
+        };
+
+        // Wahrscheinlichkeit berechnen
+        function calculateProbability(distribution) {
+            let totalNewKills = distribution.reduce((a, b) => a + b, 0);
+            if (totalNewKills === 0) return 1.0;
+            
+            let denominator = 1;
+            for (let k of distribution) {
+                denominator *= factorial(k);
+            }
+            
+            // Formel: (n! / (k1! * k2! ...)) * (0.2 ^ n)
+            return (factorial(totalNewKills) / denominator) * Math.pow(0.2, totalNewKills);
+        }
+
+        // Arithmetische Folge prüfen
+        function checkArithmeticProgression(kills) {
+            // Kopie erstellen und sortieren (absteigend)
+            let sKills = [...kills].sort((a, b) => b - a);
+            
+            if (sKills.length < 2) return { isAp: true, diff: 0, sorted: sKills };
+            
+            let diff = sKills[0] - sKills[1];
+            
+            // Bedingung: Keine "Alle gleich" (Diff muss ungleich 0 sein für Treppe)
+            if (diff === 0) return { isAp: false, diff: 0, sorted: sKills };
+
+            for (let i = 0; i < sKills.length - 1; i++) {
+                if (sKills[i] - sKills[i+1] !== diff) {
+                    return { isAp: false, diff: null, sorted: sKills };
+                }
+            }
+            return { isAp: true, diff: diff, sorted: sKills };
+        }
+
+        // Rekursiver Generator für Verteilungen
+        // targetSum: wie viele Kills noch verteilen
+        // numPlayers: wie viele Spieler noch übrig
+        // maxPerPlayer: Obergrenze pro Spieler (5 * Runden)
+        function getDistributions(targetSum, numPlayers, maxPerPlayer) {
+            if (numPlayers === 1) {
+                if (targetSum <= maxPerPlayer) return [[targetSum]];
+                return [];
+            }
+            
+            let results = [];
+            // Wir iterieren, wie viele Kills der aktuelle Spieler bekommt
+            // Er kann nicht mehr als targetSum und nicht mehr als maxPerPlayer bekommen
+            let limit = Math.min(targetSum, maxPerPlayer);
+            
+            for (let i = 0; i <= limit; i++) {
+                let tails = getDistributions(targetSum - i, numPlayers - 1, maxPerPlayer);
+                for (let tail of tails) {
+                    results.push([i, ...tail]);
+                }
+            }
+            return results;
+        }
+
+        // Globale Variable für Ergebnisse
+        let analysisResults = {
+            summary: [],
+            details: []
+        };
+
+        function calculate() {
+            // UI Update
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results-area').style.display = 'none';
+
+            // Inputs lesen
+            const p1 = parseInt(document.getElementById('p1').value) || 0;
+            const p2 = parseInt(document.getElementById('p2').value) || 0;
+            const p3 = parseInt(document.getElementById('p3').value) || 0;
+            const p4 = parseInt(document.getElementById('p4').value) || 0;
+            const p5 = parseInt(document.getElementById('p5').value) || 0;
+            const rounds = parseInt(document.getElementById('rounds').value) || 1;
+
+            const currentKills = [p1, p2, p3, p4, p5];
+            
+            // setTimeout damit der Browser den Loading-Text rendern kann bevor er rechnet
+            setTimeout(() => {
+                runAnalysis(currentKills, rounds);
+                renderResults();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results-area').style.display = 'block';
+            }, 50);
+        }
+
+        function runAnalysis(currentKills, roundsToLookAhead) {
+            const players = 5;
+            const maxPossibleAdded = 5 * roundsToLookAhead;
+            const currentSum = currentKills.reduce((a, b) => a + b, 0);
+
+            let detailedSolutions = [];
+            let summaryData = [];
+
+            // Alle möglichen Gesamt-Kills durchgehen
+            for (let totalAdded = 0; totalAdded <= maxPossibleAdded; totalAdded++) {
+                
+                // Optimierung: Summe muss durch 5 teilbar sein
+                if ((currentSum + totalAdded) % 5 !== 0) continue;
+
+                let probSum = 0.0;
+                let waysCount = 0;
+
+                // Alle Verteilungen generieren
+                // Die getDistributions Funktion beachtet bereits maxPerPlayer (5*Runden)
+                let distributions = getDistributions(totalAdded, players, 5 * roundsToLookAhead);
+
+                for (let dist of distributions) {
+                    // Neuen Status berechnen
+                    let newState = currentKills.map((val, idx) => val + dist[idx]);
+                    
+                    let check = checkArithmeticProgression(newState);
+                    
+                    if (check.isAp) {
+                        let prob = calculateProbability(dist) * 100;
+                        
+                        detailedSolutions.push({
+                            teamKills: totalAdded,
+                            distribution: dist,
+                            endState: check.sorted,
+                            prob: prob,
+                            diff: check.diff
+                        });
+
+                        probSum += prob;
+                        waysCount++;
+                    }
+                }
+
+                if (waysCount > 0) {
+                    summaryData.push({
+                        teamKills: totalAdded,
+                        waysCount: waysCount,
+                        totalProb: probSum
+                    });
+                }
+            }
+
+            analysisResults.summary = summaryData;
+            analysisResults.details = detailedSolutions;
+        }
+
+        // --- RENDERING ---
+
+        function renderResults() {
+            // 1. Summary Tabelle füllen
+            const sumBody = document.querySelector('#summary-table tbody');
+            sumBody.innerHTML = '';
+            
+            // Sortieren nach Wahrscheinlichkeit (höchste zuerst)
+            analysisResults.summary.sort((a, b) => b.totalProb - a.totalProb);
+
+            analysisResults.summary.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                // Visualisierungs-Balken Breite berechnen (relativ zu 100%)
+                // Da die Wahrscheinlichkeiten oft sehr klein sind, skalieren wir optisch etwas
+                // Aber hier nehmen wir den rohen Wert für den Balken.
+                let width = Math.min(row.totalProb * 5, 100); // *5 für bessere Sichtbarkeit bei kleinen Werten
+
+                tr.innerHTML = `
+                    <td><strong>${row.teamKills}</strong></td>
+                    <td>${row.waysCount}</td>
+                    <td>${row.totalProb.toFixed(4)}%</td>
+                    <td>
+                        <div class="prog-bar-container">
+                            <div class="prog-bar-fill" style="width: ${width}%"></div>
+                        </div>
+                    </td>
+                `;
+                sumBody.appendChild(tr);
+            });
+
+            // 2. Filter Dropdown für Details füllen
+            const select = document.getElementById('detail-filter');
+            select.innerHTML = '';
+            
+            // Eindeutige 'teamKills' Werte holen und sortieren
+            const uniqueKills = [...new Set(analysisResults.details.map(d => d.teamKills))].sort((a,b) => a-b);
+            
+            if (uniqueKills.length === 0) {
+                const opt = document.createElement('option');
+                opt.text = "Keine Lösungen gefunden";
+                select.appendChild(opt);
+            } else {
+                uniqueKills.forEach(k => {
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.text = `${k} Team Kills`;
+                    select.appendChild(opt);
+                });
+                // Falls wir Ergebnisse haben, render die Tabelle für den ersten Wert
+                renderDetailsTable();
+            }
+        }
+
+        function renderDetailsTable() {
+            const filterVal = parseInt(document.getElementById('detail-filter').value);
+            const tbody = document.querySelector('#detail-table tbody');
+            tbody.innerHTML = '';
+
+            if (isNaN(filterVal)) return;
+
+            // Filtern und sortieren
+            let filtered = analysisResults.details
+                .filter(d => d.teamKills === filterVal)
+                .sort((a, b) => b.prob - a.prob);
+
+            filtered.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: monospace">[${row.distribution.join(', ')}]</td>
+                    <td style="font-family: monospace">[${row.endState.join(', ')}]</td>
+                    <td>${row.prob.toFixed(5)}%</td>
+                    <td>${row.diff}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            // Finde den Tab-Button der geklickt wurde (etwas hacky über text match oder index, 
+            // aber hier einfach über event-handler logic im HTML gelöst)
+            const tabs = document.querySelectorAll('.tab');
+            if(tabId === 'overview') tabs[0].classList.add('active');
+            else tabs[1].classList.add('active');
+        }
+
+    </script>
+</body>
+</html>
